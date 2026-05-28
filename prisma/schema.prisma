@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+
+model User {
+  id           Int       @id @default(autoincrement())
+  email        String    @unique
+  username     String    @unique
+  passwordHash String
+  role         String    @default("USER")
+  gameAccount  String?
+  phone        String?
+  balance      Int       @default(0)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  payments     Payment[]
+}
+
+model Payment {
+  id            Int           @id @default(autoincrement())
+  userId        Int
+  orderCode     BigInt        @unique
+  amount        Int
+  coins         Int
+  status        String        @default("PENDING")
+  payosUrl      String?       @db.NVarChar(1000)
+  description   String        @db.NVarChar(255)
+  rawPayload     String?       @db.NVarChar(Max)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  user          User          @relation(fields: [userId], references: [id])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String   @db.NVarChar(Max)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
